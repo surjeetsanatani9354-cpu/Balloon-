@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-    <title>  Runner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0">
+    <title>⚡ RUNNER | CHALLENGE</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -124,60 +124,84 @@
         .stat-box small { font-size: 11px; opacity: 0.7; letter-spacing: 0.5px; }
         .stat-box div { font-weight: 800; font-size: 1.4rem; color: #fbbf24; text-shadow: 0 0 5px #ffb347; }
 
-        /* RUNNER GAME STYLES */
-        #runnerGameContainer {
+        /* FULLSCREEN GAME OVERLAY (MODAL STYLE) */
+        .game-fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            background: linear-gradient(to bottom, #101025 0%, #16213e 100%);
-            border-radius: 28px;
-            margin: 12px 0;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(255, 215, 0, 0.5);
+            height: 100%;
+            background: #0a0c1c;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            background: radial-gradient(circle at center, #111827, #030712);
         }
-        #ui {
+        .game-fullscreen-container {
             width: 100%;
-            padding: 12px 15px;
+            height: 100%;
+            max-width: none;
+            background: #0a0f1a;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #fullscreenGameUI {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(0, 0, 0, 0.7);
-            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
-            border-radius: 28px 28px 0 0;
+            padding: 18px 24px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(251,191,36,0.5);
+            z-index: 20;
         }
-        .stat {
-            font-size: 14px;
-            font-weight: bold;
-            color: #fff;
+        .fullscreen-stats {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 1px;
         }
-        .stat span { color: var(--player-color); }
-        #stage {
+        .fullscreen-stats span {
+            color: #fbbf24;
+            text-shadow: 0 0 8px #f59e0b;
+        }
+        #fullscreenStage {
+            flex: 1;
             position: relative;
-            width: 100%;
-            height: 280px;
             overflow: hidden;
-            background: radial-gradient(circle at 10% 30%, #1a2440, #0a0e1c);
+            background: radial-gradient(circle at 20% 30%, #121a2e, #050a14);
+            cursor: pointer;
+            width: 100%;
+            touch-action: manipulation;
         }
-        #ground {
+        #fullscreenGround {
             position: absolute;
             bottom: 0;
             width: 100%;
-            height: 4px;
+            height: 6px;
             background: var(--player-color);
-            box-shadow: 0 0 12px var(--player-color);
+            box-shadow: 0 0 15px var(--player-color);
         }
-        #player {
-            width: 45px;
-            height: 45px;
+        #fullscreenPlayer {
+            width: 15%;
+            max-width: 75px;
+            min-width: 50px;
+            height: auto;
+            aspect-ratio: 1 / 1;
             background: var(--player-color);
             position: absolute;
             bottom: 0;
             left: 8%;
-            border-radius: 10px;
-            box-shadow: 0 0 20px var(--player-color);
+            border-radius: 16px;
+            box-shadow: 0 0 28px var(--player-color);
             z-index: 10;
             transition: none;
         }
-        .object {
+        .fullscreen-object {
             position: absolute;
             border-radius: 50%;
             display: flex;
@@ -186,42 +210,61 @@
             font-weight: bold;
             color: #fff;
             z-index: 5;
-            font-size: 18px;
+            font-size: clamp(18px, 5vw, 28px);
+            width: clamp(40px, 9vw, 70px);
+            height: clamp(40px, 9vw, 70px);
         }
-        .coin-yellow { background: var(--gold); box-shadow: 0 0 15px var(--gold); width: 35px; height: 35px; }
-        .coin-green { background: var(--green); box-shadow: 0 0 20px var(--green); width: 40px; height: 40px; }
-        .coin-red { background: var(--red); box-shadow: 0 0 15px var(--red); width: 35px; height: 35px; }
-        .bomb { background: #1e1e2f; border: 2px solid #ff3e3e; border-radius: 12px; width: 42px; height: 42px; font-size: 24px; box-shadow: 0 0 10px red; }
-        .jump-anim { animation: jump-action 0.55s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
-        @keyframes jump-action {
+        .fullscreen-coin-yellow { background: var(--gold); box-shadow: 0 0 20px var(--gold); }
+        .fullscreen-coin-green { background: var(--green); box-shadow: 0 0 25px var(--green); }
+        .fullscreen-coin-red { background: var(--red); box-shadow: 0 0 20px var(--red); }
+        .fullscreen-bomb { background: #1e1e2f; border: 3px solid #ff3e3e; border-radius: 18px; font-size: clamp(24px, 6vw, 38px); box-shadow: 0 0 18px red; }
+        .fullscreen-jump { animation: fullscreenJump 0.65s cubic-bezier(0.2,0.9,0.4,1.1); }
+        @keyframes fullscreenJump {
             0%, 100% { bottom: 0; }
-            50% { bottom: 160px; }
+            70% { bottom: 300px; }
         }
-        .runner-overlay {
+        .fullscreen-overlay-panel {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(16px);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 200;
             text-align: center;
-            border-radius: 0 0 28px 28px;
+            gap: 24px;
         }
-        .runner-overlay button {
-            padding: 12px 32px;
-            font-size: 18px;
-            background: var(--player-color);
-            border: none;
-            color: #000;
+        .fullscreen-overlay-panel button {
+            padding: 16px 42px;
+            font-size: 1.8rem;
             font-weight: bold;
-            border-radius: 50px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: none;
+            color: #0c0a1a;
+            border-radius: 60px;
             cursor: pointer;
-            margin-top: 15px;
-            box-shadow: 0 0 20px var(--player-color);
+            box-shadow: 0 0 30px #fbbf24;
+            transition: transform 0.1s;
         }
-        .hidden { display: none; }
+        .fullscreen-overlay-panel button:active { transform: scale(0.96); }
+        .exit-fullscreen-btn {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            z-index: 300;
+            backdrop-filter: blur(8px);
+            border: 1px solid #fbbf24;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .exit-fullscreen-btn i { margin-right: 8px; }
         .active-milestone { background: linear-gradient(115deg, #fbbf2410, #1e293b); border-radius: 30px; padding: 14px; border-left: 4px solid #fbbf24; }
         .m-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
         .m-table th { color: #fbbf24; font-weight: 700; font-size: 12px; padding-bottom: 6px; }
@@ -232,15 +275,17 @@
         .tag-lock { background: #1e293b; color: #94a3b8; border: 1px dashed #fbbf24; }
         .gift-card { background: linear-gradient(135deg, #065f46, #022c22); border-radius: 2rem; margin: 14px 0; padding: 20px; text-align: center; border: 1px solid #fbbf24; cursor: pointer; transition: 0.1s; }
         .code-block { font-size: 22px; font-family: monospace; letter-spacing: 2px; font-weight: bold; background: #00000066; border-radius: 18px; padding: 10px; margin-top: 12px; }
-        .copy-toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #22c55e; color: #020617; font-weight: bold; padding: 8px 20px; border-radius: 60px; z-index: 3000; animation: fadeToast 1.5s ease forwards; }
+        .copy-toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #22c55e; color: #020617; font-weight: bold; padding: 8px 20px; border-radius: 60px; z-index: 10000; animation: fadeToast 1.5s ease forwards; }
         @keyframes fadeToast { 0% { opacity: 0; transform: translateX(-50%) translateY(20px); } 15% { opacity: 1; transform: translateX(-50%) translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-15px); } }
-        .bottom-nav { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 460px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); display: flex; justify-content: space-around; padding: 8px 6px; border-radius: 60px; border: 1px solid rgba(251, 191, 36, 0.5); z-index: 100; }
+        .bottom-nav { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 460px; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(20px); display: flex; justify-content: space-around; padding: 8px 6px; border-radius: 60px; border: 1px solid rgba(251, 191, 36, 0.5); z-index: 100; }
         .nav-item { color: #7e8ba3; text-align: center; font-size: 11px; font-weight: 600; flex: 1; cursor: pointer; padding: 6px 0; border-radius: 40px; }
         .nav-item i { font-size: 22px; display: block; margin-bottom: 4px; }
         .nav-item.active { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
-        .logout-btn { background: #dc2626; border-radius: 20px; border: none; padding: 8px 20px; color: white; font-weight: bold; cursor: pointer; float: right; }
+        .logout-btn { background: #dc2626; border-radius: 10px; border: none; padding: 10px 10px; color: white; font-weight: bold; cursor: pointer; float: right; }
         input { background: #0c1220; border: 1.5px solid #334155; border-radius: 60px; padding: 14px 18px; color: white; width: 100%; outline: none; }
         input:focus { border-color: #fbbf24; }
+        .get-pass-link { display: inline-block; margin-top: 16px; color: #fbbf24; text-decoration: none; font-size: 14px; background: #1e293b; padding: 8px 18px; border-radius: 40px; }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
@@ -249,55 +294,33 @@
 
 <div id="loginPage" class="container">
     <div class="card" style="margin-top: 60px; text-align: center;">
-        <div style="font-size: 64px;">🏃‍RUNNER</div>
-        <h2 style="background: linear-gradient(135deg, #FBBF24, #FFD966); -webkit-background-clip: text; background-clip: text; color: transparent;"> RUNNER</h2>
-        <p style="color:#a0b3d9;">Compete, Earn Rewards | Runner Game</p>
+        <div style="font-size: 64px;">🏃‍♂️💨</div>
+        <h2 style="background: linear-gradient(135deg, #FBBF24, #FFD966); -webkit-background-clip: text; background-clip: text; color: transparent;">RUNNER CHALLENGE</h2>
+        <p style="color:#a0b3d9;">Compete esay task and win reedom code</p>
         <input type="password" id="passInput" placeholder="✦ ENTER PASSWORD ✦">
-        <button class="btn-premium" onclick="login()"><i class="fas fa-unlock-alt"></i> UNLOCK</button>
-                <a id="adminTgLink" href="#" target="_blank" class="get-pass-link"><i class="fab fa-telegram"></i> GET PASSWORD</a>
+        <button class="btn-premium" onclick="login()"><i class="fas fa-unlock-alt"></i> UNLOCK </button>
+        <a id="adminTgLink" href="#" target="_blank" class="get-pass-link"><i class="fab fa-telegram"></i> GET PASSWORD</a>
     </div>
 </div>
 
 <div id="mainApp" class="container hidden">
     <section id="sec-click" class="tab-content">
         <div class="card" style="position: relative;">
-            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Exit</button>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> LOGOUT </button>
             <p style="font-size: 10px; margin-top: 8px; text-align: right;"><i class="far fa-clock"></i> Session: <span id="openTimeText">--</span> - <span id="closeTimeText">--</span></p>
-            <h3 style="color:#FBBF24; text-align: center;"><i class="fas fa-running"></i> RUNNER </h3>
+            <h3 style="color:#FBBF24; text-align: center;"><i class="fas fa-running"></i> RUNNER CHALLENGE</h3>
             <div style="display: flex; justify-content: space-between; margin: 15px 0 10px;">
-                <div class="stat-box"><small>⚔️ YOUR ID</small><div id="myUID" style="font-size:13px;">--</div></div>
+                <div class="stat-box"><small>⚡ YOUR UNIQUE ID</small><div id="myUID" style="font-size:13px;">--</div></div>
                 <div class="stat-box"><small>🏆 HIGH SCORE</small><div id="myBest">0</div></div>
             </div>
-            
-            <!-- RUNNER GAME EMBED (Replaces Apple Slasher) -->
-            <div id="runnerGameContainer">
-                <div id="ui">
-                    <div class="stat">Score: <span id="runScore">0</span></div>
-                    <div class="stat">Best: <span id="runHighScore">0</span></div>
-                    <div class="stat">Time: <span id="runTimer">30</span>s</div>
-                </div>
-                <div id="stage">
-                    <div id="player"></div>
-                    <div id="ground"></div>
-                    <div id="runnerStartOverlay" class="runner-overlay" style="display: flex;">
-                        <h1 style="font-size: 32px;">🏃‍♂️ RUNNER</h1>
-                        <p>Yellow +1 | Green +5 | Red -3 | Bomb = GAME OVER</p>
-                        <button id="runnerStartBtn"><i class="fas fa-play"></i> START </button>
-                    </div>
-                    <div id="runnerGameOverlay" class="runner-overlay" style="display: none;">
-                        <h1 id="runnerStatusText">GAME OVER</h1>
-                        <p style="font-size: 20px;">Score: <span id="runnerFinalScore">0</span></p>
-                        <button id="runnerRestartBtn"><i class="fas fa-redo-alt"></i> PLAY AGAIN</button>
-                    </div>
-                </div>
-            </div>
-            <div id="runnerMsg" style="text-align:center; font-size:12px; margin-top:8px;"><i class="fas fa-mouse-pointer"></i> Tap  to Jump</div>
+            <button class="btn-premium" id="openFullscreenGameBtn" style="margin-top: 8px;"><i class="fas fa-expand"></i> START </button>
+            <div id="runnerMsg" style="text-align:center; font-size:13px; margin-top:15px;"><i class="fas fa-gamepad"></i> Tap START button and start game .</div>
         </div>
     </section>
 
     <section id="sec-milestone" class="tab-content hidden">
         <div class="card">
-            <h3 style="color: #FBBF24;"><i class="fas fa-chart-line"></i> USER AND PRIZE </h3>
+            <h3 style="color: #FBBF24;"><i class="fas fa-chart-line"></i> USER MILESTONES & PRIZE POOL</h3>
             <div id="currentStatus" class="active-milestone">🏅 ...</div>
             <div style="overflow-x: auto;"><table class="m-table"><thead><tr><th>👥 TARGET USERS 🎯</th><th>🏅 WINNERS 🏆</th><th>💰 REWARD (₹)</th></tr></thead><tbody id="milestoneBody"></tbody></table></div>
         </div>
@@ -314,7 +337,7 @@
     <section id="sec-gift" class="tab-content hidden">
         <div class="card">
             <h3 style="color:#4ADE80;"><i class="fas fa-gift"></i> MY REWARDS</h3>
-            <p style="font-size: 11px;">One‑click any gift card → instantly copy code</p>
+            <p style="font-size: 11px;">✨ click and copy  gift card  ✨</p>
             <div id="giftContainer"></div>
         </div>
     </section>
@@ -322,10 +345,36 @@
 
 <nav class="bottom-nav hidden" id="bottomNav">
     <div class="nav-item active" onclick="showTab('sec-click', this)"><i class="fas fa-gamepad"></i>Play</div>
-    <div class="nav-item" onclick="showTab('sec-milestone', this)"><i class="fas fa-bullseye"></i>Roadmap</div>
-    <div class="nav-item" onclick="showTab('sec-leader', this)"><i class="fas fa-trophy"></i>Ranks</div>
+    <div class="nav-item" onclick="showTab('sec-milestone', this)"><i class="fas fa-bullseye"></i>TARGET & WINNERS</div>
+    <div class="nav-item" onclick="showTab('sec-leader', this)"><i class="fas fa-trophy"></i>LEADERBOARD</div>
     <div class="nav-item" onclick="showTab('sec-gift', this)"><i class="fas fa-wallet"></i>Gifts</div>
 </nav>
+
+<!-- FULLSCREEN GAME MODAL (NO NAV, NO EXTERNAL BUTTONS) -->
+<div id="fullscreenGameModal" class="game-fullscreen-overlay">
+    <div class="game-fullscreen-container">
+        <div class="exit-fullscreen-btn" id="exitFullscreenGameBtn"><i class="fas fa-times-circle"></i> Exit Game</div>
+        <div id="fullscreenGameUI">
+            <div class="fullscreen-stats">🎯 SCORE: <span id="fsScore">0</span></div>
+            <div class="fullscreen-stats">🏆 BEST: <span id="fsHighScore">0</span></div>
+            <div class="fullscreen-stats">⏱️ TIME: <span id="fsTimer">0</span>s</div>
+        </div>
+        <div id="fullscreenStage">
+            <div id="fullscreenPlayer"></div>
+            <div id="fullscreenGround"></div>
+            <div id="fsStartOverlay" class="fullscreen-overlay-panel">
+                <h1 style="font-size: 3rem;">⚡ RUNNER CHALLENGE </h1>
+                <p style="font-size: 1.2rem;">🟡  +1 &nbsp;|&nbsp; 🟢  +5 &nbsp;|&nbsp; 🔴  -3 &nbsp;|&nbsp; 💣  = GAME OVER</p>
+                <button id="fsStartBtn"><i class="fas fa-play"></i> START </button>
+            </div>
+            <div id="fsGameOverlay" class="fullscreen-overlay-panel" style="display: none;">
+                <h1 id="fsStatusMsg">GAME OVER</h1>
+                <p style="font-size: 2rem;">🏅 YOUR SCORE: <span id="fsFinalScore">0</span></p>
+                <button id="fsRestartBtn"><i class="fas fa-redo-alt"></i> PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -337,134 +386,66 @@
     };
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const MY_ID = localStorage.getItem("permanentUID") || "RUNNER_" + Math.floor(1 + Math.random() * 9000000000);
-    localStorage.setItem("permanentUID", MY_ID);
 
-    let ADMIN_SETTINGS = { gameDuration: 15, showLimit: 200, winAmount: 10, milestones: {100:{wins:10,price:50},250:{wins:20,price:150},500:{wins:40,price:300}}, openTime: "00:00", closeTime: "23:59" };
-    let runnerScore = 0;
-    let gameActive = false;
-    let runnerGameInterval = null;
-    let runnerSpawnLoopId = null;
-    let runnerTimerInterval = null;
-    let currentGameSpeed = 6;
-
-    // DOM Runner variables
-    const runScoreSpan = document.getElementById("runScore");
-    const runTimerSpan = document.getElementById("runTimer");
-    const runHighScoreSpan = document.getElementById("runHighScore");
-    const playerDiv = document.getElementById("player");
-    const stageDiv = document.getElementById("stage");
-    const runnerStartOverlay = document.getElementById("runnerStartOverlay");
-    const runnerGameOverlay = document.getElementById("runnerGameOverlay");
-    const runnerStartBtn = document.getElementById("runnerStartBtn");
-    const runnerRestartBtn = document.getElementById("runnerRestartBtn");
-    const runnerStatusText = document.getElementById("runnerStatusText");
-    const runnerFinalScoreSpan = document.getElementById("runnerFinalScore");
-    
-    let highRunnerScore = localStorage.getItem("rssHighScore") || 0;
-    runHighScoreSpan.innerText = highRunnerScore;
-
-    function showCopyToast(msg) { 
-        let t = document.querySelector('.copy-toast');
-        if(t) t.remove();
-        let toast = document.createElement('div'); toast.className = 'copy-toast'; toast.innerHTML = `<i class="fas fa-copy"></i> ${msg}`;
-        document.body.appendChild(toast); setTimeout(() => toast.remove(), 1500);
+    let MY_ID = localStorage.getItem("permanentUID");
+    if (!MY_ID) {
+        const randomDigits = Math.floor(1000000000 + Math.random() * 9000000000).toString();
+        MY_ID = "RUNNER_" + randomDigits;
+        localStorage.setItem("permanentUID", MY_ID);
     }
-    function attachOneClickCopy() { document.getElementById('giftContainer')?.addEventListener('click', (e) => { let card = e.target.closest('.gift-card'); if(card){ let codeElem = card.querySelector('.copy-code-text'); if(codeElem){ let code = codeElem.getAttribute('data-code') || codeElem.innerText.trim(); if(code){ navigator.clipboard.writeText(code); showCopyToast(`🎁 "${code}" copied!`); } } } }); }
+    if (!MY_ID.startsWith("RUNNER_")) {
+        const fallback = "RUNNER_" + Math.floor(1000000000 + Math.random() * 9000000000);
+        MY_ID = fallback;
+        localStorage.setItem("permanentUID", MY_ID);
+    }
 
-    // ----- Runner Game Logic (with admin timer integration) -----
-    function stopRunnerGame() {
-        gameActive = false;
-        if(runnerTimerInterval) clearInterval(runnerTimerInterval);
-        if(runnerSpawnLoopId) clearTimeout(runnerSpawnLoopId);
-        document.querySelectorAll('#stage .object').forEach(obj => obj.remove());
+    let ADMIN_SETTINGS = { gameDuration: 30, showLimit: 200, winAmount: 10, milestones: {100:{wins:10,price:50},250:{wins:20,price:150},500:{wins:40,price:300}}, openTime: "00:00", closeTime: "23:59" };
+    
+    // Full Screen Game Variables
+    let fsGameActive = false;
+    let fsRunnerScore = 0;
+    let fsTimerInterval = null;
+    let fsSpawnTimeout = null;
+    let fsCurrentSpeed = 7;
+    let fsHighScore = localStorage.getItem("rssHighScore") || 0;
+    
+    const fsStage = document.getElementById("fullscreenStage");
+    const fsPlayer = document.getElementById("fullscreenPlayer");
+    const fsScoreSpan = document.getElementById("fsScore");
+    const fsTimerSpan = document.getElementById("fsTimer");
+    const fsHighScoreSpan = document.getElementById("fsHighScore");
+    const fsStartOverlay = document.getElementById("fsStartOverlay");
+    const fsGameOverlay = document.getElementById("fsGameOverlay");
+    const fsStartBtn = document.getElementById("fsStartBtn");
+    const fsRestartBtn = document.getElementById("fsRestartBtn");
+    const fsStatusMsg = document.getElementById("fsStatusMsg");
+    const fsFinalScoreSpan = document.getElementById("fsFinalScore");
+    
+    fsHighScoreSpan.innerText = fsHighScore;
+    
+    function fsStopGame() {
+        fsGameActive = false;
+        if(fsTimerInterval) clearInterval(fsTimerInterval);
+        if(fsSpawnTimeout) clearTimeout(fsSpawnTimeout);
+        document.querySelectorAll('#fullscreenStage .fullscreen-object').forEach(obj => obj.remove());
     }
     
-    function startRunnerGame() {
-        if(gameActive) return;
-        stopRunnerGame();
-        const now = new Date();
-        const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-        if(timeStr < ADMIN_SETTINGS.openTime || timeStr > ADMIN_SETTINGS.closeTime) {
-            alert("Game session closed! Come back during open hours.");
-            return;
+    async function fsEndGame(msg) {
+        if(!fsGameActive) return;
+        fsGameActive = false;
+        if(fsTimerInterval) clearInterval(fsTimerInterval);
+        if(fsSpawnTimeout) clearTimeout(fsSpawnTimeout);
+        document.querySelectorAll('#fullscreenStage .fullscreen-object').forEach(obj => obj.remove());
+        fsStatusMsg.innerText = msg;
+        fsFinalScoreSpan.innerText = fsRunnerScore;
+        if(fsRunnerScore > fsHighScore) {
+            fsHighScore = fsRunnerScore;
+            localStorage.setItem("rssHighScore", fsHighScore);
+            fsHighScoreSpan.innerText = fsHighScore;
+            fsStatusMsg.innerText = "✨ NEW BEST! ✨";
         }
-        runnerScore = 0;
-        runScoreSpan.innerText = "0";
-        let gameDuration = ADMIN_SETTINGS.gameDuration || 15;
-        runTimerSpan.innerText = gameDuration;
-        gameActive = true;
-        currentGameSpeed = 6;
-        runnerStartOverlay.style.display = "none";
-        runnerGameOverlay.style.display = "none";
-        
-        // Timer with admin duration
-        let timeLeft = gameDuration;
-        runnerTimerInterval = setInterval(() => {
-            if(!gameActive) { clearInterval(runnerTimerInterval); return; }
-            timeLeft--;
-            runTimerSpan.innerText = timeLeft;
-            if(timeLeft <= 0) { endRunnerGame("TIME UP!"); }
-        }, 1000);
-        
-        function spawnLoop() { if(!gameActive) return; spawnRunnerObject(); let nextSpawn = Math.max(500, 1600 - (currentGameSpeed * 80)); runnerSpawnLoopId = setTimeout(spawnLoop, nextSpawn); }
-        spawnLoop();
-    }
-    
-    function spawnRunnerObject() {
-        if(!gameActive) return;
-        const obj = document.createElement("div");
-        let rand = Math.random() * 100;
-        let type = "";
-        if(rand < 55) { type = "coin-yellow"; obj.innerText = "1"; }
-        else if(rand < 70) { type = "coin-green"; obj.innerText = "5"; }
-        else if(rand < 82) { type = "coin-red"; obj.innerText = "3"; }
-        else { type = "bomb"; obj.innerHTML = "💣"; }
-        obj.className = `object ${type}`;
-        let minHeight = 20, maxHeight = 150;
-        let randomBottom = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
-        obj.style.bottom = randomBottom + "px";
-        obj.style.right = "-60px";
-        stageDiv.appendChild(obj);
-        let pos = -60;
-        let moveInt = setInterval(() => {
-            if(!gameActive) { clearInterval(moveInt); obj.remove(); return; }
-            pos += currentGameSpeed;
-            obj.style.right = pos + "px";
-            let pRect = playerDiv.getBoundingClientRect();
-            let oRect = obj.getBoundingClientRect();
-            if(pRect.right > oRect.left && pRect.left < oRect.right && pRect.bottom > oRect.top && pRect.top < oRect.bottom) {
-                if(type.includes("yellow")) runnerScore += 1;
-                else if(type.includes("green")) runnerScore += 5;
-                else if(type.includes("red")) runnerScore = Math.max(0, runnerScore - 3);
-                else if(type === "bomb") endRunnerGame("BOOMED!");
-                runScoreSpan.innerText = runnerScore;
-                obj.remove(); clearInterval(moveInt);
-            }
-            if(pos > window.innerWidth + 150) { obj.remove(); clearInterval(moveInt); }
-        }, 18);
-    }
-    
-    function endRunnerGame(msg) {
-        if(!gameActive) return;
-        gameActive = false;
-        if(runnerTimerInterval) clearInterval(runnerTimerInterval);
-        if(runnerSpawnLoopId) clearTimeout(runnerSpawnLoopId);
-        document.querySelectorAll('#stage .object').forEach(obj => obj.remove());
-        runnerStatusText.innerText = msg;
-        runnerFinalScoreSpan.innerText = runnerScore;
-        if(runnerScore > highRunnerScore) { highRunnerScore = runnerScore; localStorage.setItem("rssHighScore", highRunnerScore); runHighScoreSpan.innerText = highRunnerScore; runnerStatusText.innerText = "NEW BEST!"; }
-        runnerGameOverlay.style.display = "flex";
-        saveRunnerScoreToFirebase(runnerScore);
-    }
-    
-    async function saveRunnerScoreToRFinal(scoreVal) {
-        const scoreRef = ref(db, `leaderboard/${MY_ID}`);
-        const current = await get(scoreRef);
-        let best = (current.val() && current.val().score) ? current.val().score : 0;
-        if(scoreVal > best) await set(scoreRef, { uid: MY_ID, score: scoreVal });
-        await set(ref(db, `userLogs/${MY_ID}`), { uid: MY_ID, score: scoreVal, duration: ADMIN_SETTINGS.gameDuration, timestamp: new Date().toLocaleTimeString(), game: "runner" });
-        document.getElementById('myBest').innerText = Math.max(scoreVal, best);
+        fsGameOverlay.style.display = "flex";
+        await saveRunnerScoreToFirebase(fsRunnerScore);
     }
     
     async function saveRunnerScoreToFirebase(scoreVal) {
@@ -473,31 +454,145 @@
         let best = snap.val()?.score || 0;
         if(scoreVal > best) await set(scoreRef, { uid: MY_ID, score: scoreVal });
         await set(ref(db, `userLogs/${MY_ID}`), { uid: MY_ID, score: scoreVal, duration: ADMIN_SETTINGS.gameDuration, timestamp: new Date().toISOString(), gameMode: "Runner" });
+        const fresh = await get(scoreRef);
+        document.getElementById('myBest').innerText = fresh.val()?.score || 0;
+        // also update leaderboard UI if visible
         checkAppStatus();
     }
     
-    function jumpRunner() {
-        if(!gameActive) return;
-        if(playerDiv.classList.contains("jump-anim")) return;
-        playerDiv.classList.add("jump-anim");
-        setTimeout(() => { playerDiv.classList.remove("jump-anim"); }, 550);
+    function fsSpawnObject() {
+        if(!fsGameActive) return;
+        const obj = document.createElement("div");
+        let rand = Math.random() * 100;
+        let typeClass = "";
+        let innerHtml = "";
+        let pointMod = 0;
+        if(rand < 55) { typeClass = "fullscreen-coin-yellow"; innerHtml = "+1"; pointMod = 1; }
+        else if(rand < 70) { typeClass = "fullscreen-coin-green"; innerHtml = "+5"; pointMod = 5; }
+        else if(rand < 82) { typeClass = "fullscreen-coin-red"; innerHtml = "-3"; pointMod = -3; }
+        else { typeClass = "fullscreen-bomb"; innerHtml = "💣"; pointMod = -999; }
+        
+        obj.className = `fullscreen-object ${typeClass}`;
+        obj.innerHTML = innerHtml;
+        let minBottom = 15, maxBottom = 160;
+        let randomBottom = Math.floor(Math.random() * (maxBottom - minBottom + 1) + minBottom);
+        obj.style.bottom = randomBottom + "px";
+        obj.style.right = "-80px";
+        fsStage.appendChild(obj);
+        
+        let pos = -80;
+        const move = setInterval(() => {
+            if(!fsGameActive) { clearInterval(move); obj.remove(); return; }
+            pos += fsCurrentSpeed;
+            obj.style.right = pos + "px";
+            const pRect = fsPlayer.getBoundingClientRect();
+            const oRect = obj.getBoundingClientRect();
+            if(pRect.right > oRect.left && pRect.left < oRect.right && pRect.bottom > oRect.top && pRect.top < oRect.bottom) {
+                if(pointMod === -999) fsEndGame("💥 BOOM! GAME OVER");
+                else {
+                    fsRunnerScore = Math.max(0, fsRunnerScore + pointMod);
+                    fsScoreSpan.innerText = fsRunnerScore;
+                }
+                obj.remove(); clearInterval(move);
+            }
+            if(pos > window.innerWidth + 200) { obj.remove(); clearInterval(move); }
+        }, 16);
+        
+        let nextDelay = Math.max(450, 1400 - (fsCurrentSpeed * 60));
+        fsSpawnTimeout = setTimeout(() => fsSpawnObject(), nextDelay);
     }
     
-    document.addEventListener("keydown", (e) => { if(e.code === "Space") { e.preventDefault(); jumpRunner(); } });
-    document.getElementById("stage")?.addEventListener("click", (e) => { if(e.target.closest('#runnerStartOverlay') || e.target.closest('#runnerGameOverlay')) return; jumpRunner(); });
-    runnerStartBtn?.addEventListener("click", (e) => { e.stopPropagation(); startRunnerGame(); });
-    runnerRestartBtn?.addEventListener("click", (e) => { e.stopPropagation(); startRunnerGame(); });
+    function fsJump() {
+        if(!fsGameActive) return;
+        if(fsPlayer.classList.contains("fullscreen-jump")) return;
+        fsPlayer.classList.add("fullscreen-jump");
+        setTimeout(() => fsPlayer.classList.remove("fullscreen-jump"), 550);
+    }
     
-    // Firebase and UI Sync
+    function initFullscreenGame() {
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        if(timeStr < ADMIN_SETTINGS.openTime || timeStr > ADMIN_SETTINGS.closeTime) {
+            alert("Game session closed! Come back during open hours.");
+            return false;
+        }
+        fsStopGame();
+        fsRunnerScore = 0;
+        fsScoreSpan.innerText = "0";
+        let duration = ADMIN_SETTINGS.gameDuration || 30;
+        fsTimerSpan.innerText = duration;
+        fsGameActive = true;
+        fsCurrentSpeed = 7;
+        fsStartOverlay.style.display = "none";
+        fsGameOverlay.style.display = "none";
+        
+        let timeLeft = duration;
+        fsTimerInterval = setInterval(() => {
+            if(!fsGameActive) { clearInterval(fsTimerInterval); return; }
+            timeLeft--;
+            fsTimerSpan.innerText = timeLeft;
+            if(timeLeft <= 0) fsEndGame("⏰ TIME'S UP!");
+        }, 1000);
+        
+        fsSpawnObject();
+        return true;
+    }
+    
+    function attachFullscreenEvents() {
+        fsStage.addEventListener("click", (e) => {
+            if(e.target.closest('#fsStartOverlay') || e.target.closest('#fsGameOverlay')) return;
+            fsJump();
+        });
+        document.addEventListener("keydown", (e) => { if(e.code === "Space" && fsGameActive) { e.preventDefault(); fsJump(); } });
+        fsStartBtn.onclick = () => initFullscreenGame();
+        fsRestartBtn.onclick = () => initFullscreenGame();
+        document.getElementById("openFullscreenGameBtn").onclick = () => {
+            document.getElementById("fullscreenGameModal").style.display = "flex";
+            if(fsStartOverlay) fsStartOverlay.style.display = "flex";
+            fsGameOverlay.style.display = "none";
+            fsStopGame();
+            fsRunnerScore = 0;
+            fsScoreSpan.innerText = "0";
+            fsTimerSpan.innerText = ADMIN_SETTINGS.gameDuration || 30;
+        };
+        document.getElementById("exitFullscreenGameBtn").onclick = () => {
+            fsStopGame();
+            document.getElementById("fullscreenGameModal").style.display = "none";
+        };
+    }
+    
+    // Gift card one-click copy (unchanged but reinforced)
+    function attachOneClickCopy() {
+        const container = document.getElementById('giftContainer');
+        if(container) {
+            container.onclick = (e) => {
+                const card = e.target.closest('.gift-card');
+                if(card) {
+                    const codeSpan = card.querySelector('.copy-code-text');
+                    if(codeSpan) {
+                        let code = codeSpan.getAttribute('data-code') || codeSpan.innerText.trim();
+                        if(code) { navigator.clipboard.writeText(code); showCopyToast(`🎁 "${code}" copied!`); }
+                    }
+                }
+            };
+        }
+    }
+    function showCopyToast(msg) { 
+        let t = document.querySelector('.copy-toast');
+        if(t) t.remove();
+        let toast = document.createElement('div'); toast.className = 'copy-toast'; toast.innerHTML = `<i class="fas fa-copy"></i> ${msg}`;
+        document.body.appendChild(toast); setTimeout(() => toast.remove(), 1500);
+    }
+    
+    // Firebase listeners
     onValue(ref(db, 'settings'), (snap) => {
         const data = snap.val() || {};
         ADMIN_SETTINGS = {...ADMIN_SETTINGS, ...data};
         document.getElementById('openTimeText').innerText = data.openTime || "00:00";
         document.getElementById('closeTimeText').innerText = data.closeTime || "23:59";
-        if(document.getElementById('adminTgLink'))document.getElementById('adminTgLink').href = data.tgLink || "#";
+        if(document.getElementById('adminTgLink')) document.getElementById('adminTgLink').href = data.tgLink || "#";
         if(data.forceLogoutKey && data.forceLogoutKey != localStorage.getItem("lastLogoutKey")) { localStorage.setItem("lastLogoutKey", data.forceLogoutKey); logout(); }
         checkAppStatus();
-        if(gameActive) { endRunnerGame("Settings changed, game stopped."); }
     });
     
     function updateMilestonesUI(userCount) {
@@ -526,18 +621,19 @@
                 const rank = idx+1;
                 const isWinner = rank <= winnersLimit;
                 const highlight = u.uid === MY_ID ? 'style="background: linear-gradient(95deg,#fbbf2420,#2a1e0a); border-left:4px solid #fbbf24;"' : '';
-                listDiv.innerHTML += `<div class="leader-item" ${highlight}><div style="display:flex; justify-content:space-between;"><span><strong>#${rank}</strong> ${u.uid === MY_ID ? '🔥 YOU' : u.uid.slice(0,12)}</span><span><span class="prize-tag ${isWinner ? 'tag-win' : 'tag-lock'}">${isWinner ? '₹'+ADMIN_SETTINGS.winAmount : 'locked'}</span> <span style="color:#4ade80;">${u.score}</span></span></div></div>`;
+                listDiv.innerHTML += `<div class="leader-item" ${highlight}><div style="display:flex; justify-content:space-between;"><span><strong>#${rank}</strong> ${u.uid === MY_ID ? '🔥 YOU' : (u.uid?.slice(0,14) || 'Player')}</span><span><span class="prize-tag ${isWinner ? 'tag-win' : 'tag-lock'}">${isWinner ? '₹'+ADMIN_SETTINGS.winAmount : 'locked'}</span> <span style="color:#4ade80;">${u.score}</span></span></div></div>`;
                 if(u.uid === MY_ID) document.getElementById('myBest').innerText = u.score;
             });
         });
         onValue(ref(db, `gifts/${MY_ID}`), (snap) => {
             const gifts = snap.val();
             const container = document.getElementById('giftContainer');
-            if(!gifts || Object.keys(gifts).length === 0) { container.innerHTML = "<div style='padding:24px; text-align:center;'><i class='fas fa-inbox'></i> No rewards yet.</div>"; return; }
+            if(!gifts || Object.keys(gifts).length === 0) { container.innerHTML = "<div style='padding:24px; text-align:center;'><i class='fas fa-inbox'></i> No rewards yet. Keep playing!</div>"; return; }
             container.innerHTML = Object.values(gifts).map(g => `<div class="gift-card" data-code="${g.code}"><i class="fas fa-ticket-alt"></i><div>🎁 REWARD ₹${g.amount}</div><div class="code-block"><span class="copy-code-text" data-code="${g.code}" style="cursor:pointer;">${g.code}</span> <i class="fas fa-copy"></i></div><div class="click-hint"><i class="fas fa-mouse-pointer"></i> Click to copy</div></div>`).join('');
             attachOneClickCopy();
         });
-        if(localStorage.getItem("HighScore")) runHighScoreSpan.innerText = localStorage.getItem("rssHighScore");
+        document.getElementById('myUID').innerText = MY_ID;
+        get(ref(db, `leaderboard/${MY_ID}`)).then(snap => { if(snap.val()) document.getElementById('myBest').innerText = snap.val().score; });
     }
     
     function checkAppStatus() {
@@ -545,7 +641,7 @@
         const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
         const closed = timeStr < ADMIN_SETTINGS.openTime || timeStr > ADMIN_SETTINGS.closeTime;
         document.getElementById('statusBanner').style.display = closed ? 'flex' : 'none';
-        if(closed && gameActive) endRunnerGame("SESSION CLOSED");
+        if(closed && fsGameActive) fsEndGame("SESSION CLOSED");
     }
     
     window.login = async () => {
@@ -553,7 +649,7 @@
         const snap = await get(ref(db, 'allPasswords'));
         let valid = false;
         if(snap.val()) for(let k in snap.val()) if(snap.val()[k].code === pass) { await remove(ref(db, `allPasswords/${k}`)); valid = true; break; }
-        if(valid) { localStorage.setItem("isLoggedIn", "true"); location.reload(); } else alert("❌ Invalid Password! Join Telegram.");
+        if(valid) { localStorage.setItem("isLoggedIn", "true"); if(!localStorage.getItem("permanentUID")){ const freshId = "RUNNER_" + Math.floor(1000000000 + Math.random() * 9000000000); localStorage.setItem("permanentUID", freshId); MY_ID = freshId; } else { MY_ID = localStorage.getItem("permanentUID"); } location.reload(); } else alert("❌ Invalid Password! Join Telegram to get password.");
     };
     window.logout = () => { localStorage.removeItem("isLoggedIn"); location.reload(); };
     window.showTab = (id, el) => {
@@ -570,7 +666,10 @@
         document.getElementById('myUID').innerText = MY_ID;
         initDataSync();
         setInterval(checkAppStatus, 3000);
+        attachFullscreenEvents();
+    } else {
+        if(localStorage.getItem("permanentUID")){ }
     }
 </script>
 </body>
-          </html>
+</html>
